@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Последний свет</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Мистическая игра-фильм: Мира идёт на последний свет чужой планеты.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Последний свет">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Последний свет">
+<meta property="og:image" content="cover.jpg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+@font-face { font-family: LL; src: url(font.ttf); font-display: swap }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; font-family: LL, -apple-system, sans-serif; color: #f1e9df }
+#root { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #000; overflow: hidden }
+#c { display: block; width: 100%; height: 100%; background: #000; outline: none }
+#load { position: absolute; inset: 0; background: #000 url(cover.jpg) center/cover; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12% 9%; transition: opacity .9s }
+#load::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(0,0,0,.86)) }
+#load > * { position: relative }
+#load h1 { margin: 0 0 4px; font-size: clamp(26px, 5.4vmin, 60px); letter-spacing: .04em; font-weight: 600 }
+#msg { font-size: 15px; opacity: .85; min-height: 22px }
+#bar { height: 3px; background: rgba(255,255,255,.2); margin-top: 12px }
+#bar i { display: block; height: 100%; width: 0; background: #ffb45e; transition: width .3s }
+#tip { font-size: 14px; opacity: .8; margin-top: 12px; line-height: 1.4 }
+#pad { position: absolute; inset: 0; display: none; touch-action: none }
+.stick { position: absolute; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.32); background: rgba(0,0,0,.16); opacity: .5; transition: opacity .25s; pointer-events: none }
+.stick.on { opacity: 1 }
+.stick b { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: rgba(255,214,160,.55) }
+.btn { position: absolute; display: none; align-items: center; justify-content: center; text-align: center; border: 1.5px solid rgba(255,255,255,.42); background: rgba(10,8,8,.42); color: #fff; font: 600 15px LL, sans-serif; border-radius: 40px; min-width: 76px; height: 76px; padding: 0 20px }
+.btn.on { background: rgba(255,180,94,.55) }
+#run { border-radius: 50%; width: 76px; padding: 0 }
+#hand { border-radius: 50%; width: 84px; height: 84px; padding: 0 }
+#act, #alt { height: 62px; border-color: #ffb45e; font-size: 17px }
+#pause { width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%; border-color: rgba(255,255,255,.25); opacity: .8 }
+#menu { position: absolute; inset: 0; display: none; align-items: center; justify-content: flex-end; flex-direction: column; padding-bottom: 6% }
+#menu button { font: 600 17px LL, sans-serif; color: #fff; background: rgba(10,8,8,.55); border: 1.5px solid rgba(255,255,255,.28); border-radius: 30px; height: 48px; min-width: 52px }
+#go { background: #ffb45e !important; color: #1a0f06 !important; border: 0 !important; width: 280px; font-size: 20px !important }
+.row { display: flex; gap: 18px; margin-top: 10px; align-items: center }
+.set { display: flex; align-items: center; gap: 6px; font-size: 15px }
+.set span { min-width: 104px; text-align: center }
+</style>
+</head>
+<body>
+<div id="root">
+  <canvas id="c" tabindex="-1"></canvas>
+  <div id="pad">
+    <div class="stick" id="stick"><b></b></div>
+    <div class="btn" id="run">Бег</div><div class="btn" id="hand">Занос</div>
+    <div class="btn" id="act"></div><div class="btn" id="alt"></div>
+    <div class="btn" id="pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><rect x="2" y="1" width="4" height="14" rx="1"/><rect x="10" y="1" width="4" height="14" rx="1"/></svg></div>
+  </div>
+  <div id="menu">
+    <button id="go" data-c="3">Начать</button>
+    <div class="row"><div class="set"><button data-c="31">‹</button><span id="mCh">Глава 1</span><button data-c="32">›</button></div></div>
+    <div class="row">
+      <div class="set"><button data-c="11">−</button><span id="mMu">Музыка</span><button data-c="12">+</button></div>
+      <div class="set"><button data-c="21">−</button><span id="mSe">Обзор</span><button data-c="22">+</button></div>
+    </div>
+  </div>
+  <div id="load"><h1>Последний свет</h1><div id="msg">Загружаю игру</div><div id="bar"><i></i></div><div id="tip"></div></div>
+</div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, root = $('root');
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var touch = navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches || /[?&]touch/.test(location.search);
+  var alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  var W = 0, H = 0, rot = false, sa = [0, 0, 0, 0];
+  var st = { x: 0, y: 0, lx: 0, ly: 0, held: 0, down: 0, cmd: [] }, mode = 0, sid = null, lid = null, sx = 0, sy = 0, lx = 0, ly = 0, btn = {};
+  // Весь экран. Если телефон держат вертикально, картинка сама ложится набок.
+  function fit() {
+    var w = innerWidth, h = innerHeight; rot = touch && h > w; W = rot ? h : w; H = rot ? w : h;
+    root.style.width = W + 'px'; root.style.height = H + 'px'; root.style.transform = rot ? 'translateX(' + w + 'px) rotate(90deg)' : 'none';
+    var p = document.createElement('div'); p.style.cssText = 'position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(p);
+    var c = getComputedStyle(p); sa = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(parseFloat); p.remove(); if (rot) sa = [sa[1], sa[2], sa[3], sa[0]];
+    place();
+  }
+  function at(e, x, y) { e = $(e); e.style.left = x + 'px'; e.style.top = y + 'px'; }
+  function place() {
+    var L = 24 + sa[3], R = W - 24 - sa[1], B = H - 20 - sa[2];
+    if (sid === null) at('stick', L + 78, B - 72);
+    at('run', R - 78, B - 82); at('hand', R - 88, B - 90); at('pause', R - 44, 14 + sa[0]);
+    var a = $('act'), b = $('alt'), aw = a.offsetWidth, bw = b.offsetWidth;
+    if (bw) { at('act', W / 2 - aw - 10, B - 66); at('alt', W / 2 + 10, B - 66); } else at('act', R - aw, B - 166);
+  }
+  function pt(t) { return rot ? [t.clientY, innerWidth - t.clientX] : [t.clientX, t.clientY]; }
+  function hit(p) { var r = null; ['act', 'alt', 'run', 'hand', 'pause'].forEach(function (i) { var e = $(i); if (e.style.display !== 'flex') return; var x = e.offsetLeft, y = e.offsetTop; if (p[0] > x - 14 && p[0] < x + e.offsetWidth + 14 && p[1] > y - 12 && p[1] < y + e.offsetHeight + 12) r = i; }); return r; }
+  var bit = { act: 1, alt: 2, run: 4, hand: 8, pause: 16 };
+  function sum() { st.held = 0; for (var k in btn) st.held |= bit[btn[k]]; ['act', 'alt', 'run', 'hand'].forEach(function (i) { $(i).classList.toggle('on', !!(st.held & bit[i])); }); }
+  function stick(p) { var dx = p[0] - sx, dy = p[1] - sy, d = Math.hypot(dx, dy), m = 52; if (d > m) { dx *= m / d; dy *= m / d; } $('stick').firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; var k = Math.max(0, Math.min(1, (d / m - .16) / .7)); d = Math.hypot(dx, dy) || 1; st.x = dx / d * k; st.y = -dy / d * k; }
+  function drop() { sid = lid = null; btn = {}; st.x = st.y = 0; $('stick').classList.remove('on'); $('stick').firstChild.style.transform = ''; sum(); place(); }
+  function full() { var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen; if (!f || document.fullscreenElement || alone) return; try { var q = f.call(e, { navigationUI: 'hide' }); if (q && q.then) q.then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (x) {} }
+  var bot = /autotest/.test(location.search), seen = bot;
+  function hush() { var a = window.LLUnity && LLUnity.Module && LLUnity.Module.WEBAudio; a = a && a.audioContext; if (a && a.state === 'running') a.suspend(); }
+  function sound() { var a = window.LLUnity && LLUnity.Module && LLUnity.Module.WEBAudio; a = a && a.audioContext; if (a && a.state !== 'running') a.resume(); }
+  if (touch) {
+    var pad = $('pad');
+    pad.addEventListener('touchstart', function (e) { e.preventDefault(); sound(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i], p = pt(t), b = hit(p); if (b) { btn[t.identifier] = b; st.down |= bit[b]; sum(); } else if (p[0] < W * .45 && sid === null) { sid = t.identifier; sx = p[0]; sy = p[1]; at('stick', sx, sy); $('stick').classList.add('on'); stick(p); } else if (lid === null) { lid = t.identifier; lx = p[0]; ly = p[1]; } } }, { passive: false });
+    pad.addEventListener('touchmove', function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i], p = pt(t); if (t.identifier === sid) stick(p); else if (t.identifier === lid) { st.lx += p[0] - lx; st.ly -= p[1] - ly; lx = p[0]; ly = p[1]; } } }, { passive: false });
+    var up = function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var id = e.changedTouches[i].identifier; if (id === sid) { sid = null; st.x = st.y = 0; $('stick').classList.remove('on'); $('stick').firstChild.style.transform = ''; place(); } if (id === lid) lid = null; if (btn[id]) { delete btn[id]; sum(); } } if (!e.touches.length) drop(); };
+    pad.addEventListener('touchend', up, { passive: false }); pad.addEventListener('touchcancel', up, { passive: false });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { drop(); if ((mode === 1 || mode === 2) && !bot) st.down |= 16; hush(); } else sound(); });
+  }
+  document.addEventListener('click', sound); document.addEventListener('touchend', sound);
+  $('menu').addEventListener('click', function (e) { var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; sound(); if (c === '3') full(); st.cmd.push(+c); });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }); document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  if (!touch) $('c').addEventListener('click', full, { once: true });
+  function show(i, on) { $(i).style.display = on ? 'flex' : 'none'; }
+  function split(s) { var a = '', b = '', m = s.match(/(?:держать )?E\s+—\s+(.*?)(?=\s{3,}Q\s+—|$)/); if (m) a = (/^держать/.test(s) ? 'Держать: ' : '') + m[1].trim(); m = s.match(/Q\s+—\s+(.*)$/); if (m) b = m[1].trim(); return [a, b].map(function (x) { return x && x[0].toUpperCase() + x.slice(1); }); }
+  window.LL = {
+    touch: touch,
+    progress: function (p, s) { $('bar').firstChild.style.width = Math.round(p * 100) + '%'; if (s) $('msg').textContent = s; },
+    ready: function () { $('load').style.opacity = 0; setTimeout(function () { $('load').style.display = 'none'; }, 950); },
+    reload: function () { $('load').style.display = 'flex'; $('load').style.opacity = 1; $('msg').textContent = 'Открываю главу'; drop(); $('pad').style.display = $('menu').style.display = 'none'; setTimeout(function () { location.reload(); }, 1200); },
+    axis: function (i) { var v; if (i === 0) return st.x; if (i === 1) return st.y; if (i === 2) { v = st.lx; st.lx = 0; return v; } v = st.ly; st.ly = 0; return v; },
+    keys: function (e) { if (!e) return st.held; var d = st.down; st.down = 0; return d; },
+    cmd: function () { return st.cmd.shift() || 0; },
+    prompt: function (s) { var a = split(s); $('act').textContent = a[0]; $('alt').textContent = a[1]; show('act', a[0]); show('alt', a[1]); for (var k in btn) if (btn[k] === 'act' && !a[0] || btn[k] === 'alt' && !a[1]) delete btn[k]; sum(); place(); },
+    mode: function (m) { mode = m; $('pad').style.display = m === 3 ? 'none' : 'block'; $('menu').style.display = m === 3 ? 'flex' : 'none'; $('stick').style.display = m ? 'block' : 'none'; show('run', m === 1); show('hand', m === 2); if (m) seen = true; show('pause', seen); if (m === 3) drop(); place(); },
+    menu: function (s) { var a = s.split('|'); $('go').textContent = a[0]; $('mMu').textContent = 'Музыка ' + a[1]; $('mSe').textContent = 'Обзор ' + a[2]; $('mCh').textContent = 'Глава ' + a[3]; }
+  };
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 350); }); fit();
+  if (ios && !alone) $('tip').textContent = 'Чтобы играть без полосок Safari: «Поделиться» → «На экран „Домой“» и открыть с появившегося значка.';
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  var s = document.createElement('script'); s.src = 'Build/4bb9d55dae514d903eb4ba4d75a799fb.loader.js';
+  s.onload = function () {
+    createUnityInstance($('c'), {
+      dataUrl: 'Build/31fbb4de38aebf3be2c375c575419ed5.data', frameworkUrl: 'Build/5cf1063300070e44ee34d52a68d34be3.framework.js', codeUrl: 'Build/ac9749efeaae57d964922290ed8a2390.wasm',
+      streamingAssetsUrl: 'StreamingAssets', companyName: "Aleksandr Kuzmenko", productName: 'LastLight', productVersion: "1.0.0",
+      devicePixelRatio: touch ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.5), matchWebGLToCanvasSize: true,
+      showBanner: function (m, t) { console.log('[баннер]', t, m); if (t === 'error') { $('load').style.display = 'flex'; $('load').style.opacity = 1; $('msg').textContent = 'Игра остановилась. Закройте лишние вкладки и откройте снова.'; } }
+    }, function (p) { LL.progress(p * .25, 'Загружаю игру'); }).then(function (u) { window.LLUnity = u; }).catch(function (e) { $('msg').textContent = 'Не получилось запустить: ' + e; });
+  };
+  s.onerror = function () { $('msg').textContent = 'Нет связи. Проверьте интернет и откройте снова.'; };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>
